@@ -4,6 +4,7 @@ import Services from "@/components/Services";
 import Values from "@/components/Values";
 import Portfolio from "@/components/Portfolio";
 import ClientLogos from "@/components/ClientLogos";
+import About from "@/components/About";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
@@ -16,6 +17,7 @@ const Index = () => {
       <Services />
       <Portfolio />
       <Values />
+      <About />
       <Contact />
       <Footer />
     </main>

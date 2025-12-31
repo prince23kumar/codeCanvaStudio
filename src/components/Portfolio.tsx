@@ -1,50 +1,46 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ExternalLink } from "lucide-react";
-
-const projects = [
-  {
-    id: 1,
-    title: "TechFlow Dashboard",
-    category: "Web Development",
-    description: "Modern analytics dashboard with real-time data visualization",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&auto=format&fit=crop&q=80",
-    tags: ["React", "TypeScript", "Tailwind"],
-  },
-  {
-    id: 2,
-    title: "Brand Refresh",
-    category: "Graphic Design",
-    description: "Complete brand identity redesign for a fintech startup",
-    image: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=800&auto=format&fit=crop&q=80",
-    tags: ["Branding", "Logo", "Identity"],
-  },
-  {
-    id: 3,
-    title: "E-Commerce Platform",
-    category: "Web Development",
-    description: "Full-featured online store with seamless checkout experience",
-    image: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=800&auto=format&fit=crop&q=80",
-    tags: ["Next.js", "Stripe", "PostgreSQL"],
-  },
-  {
-    id: 4,
-    title: "Mobile App UI",
-    category: "UI/UX Design",
-    description: "Intuitive mobile app interface for fitness tracking",
-    image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&auto=format&fit=crop&q=80",
-    tags: ["Figma", "Mobile", "UI Design"],
-  },
-];
-
-const categories = ["All", "Web Development", "Graphic Design", "UI/UX Design"];
+import { supabase, Portfolio as PortfolioType } from "@/lib/supabase";
 
 const Portfolio = () => {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [projects, setProjects] = useState<PortfolioType[]>([]);
+  const [categories, setCategories] = useState<string[]>(["All"]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchPortfolio();
+  }, []);
+
+  const fetchPortfolio = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('portfolio')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      
+      setProjects(data || []);
+      
+      // Extract unique categories
+      const uniqueCategories = ["All", ...new Set((data || []).map(p => p.category))];
+      setCategories(uniqueCategories);
+    } catch (error) {
+      console.error('Error fetching portfolio:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const filteredProjects =
     activeCategory === "All"
       ? projects
       : projects.filter((p) => p.category === activeCategory);
+
+  if (loading) {
+    return <div className="py-24 text-center">Loading portfolio...</div>;
+  }
 
   return (
     <section id="works" className="py-24 relative overflow-hidden">
@@ -92,16 +88,23 @@ const Portfolio = () => {
               {/* Image */}
               <div className="relative h-64 overflow-hidden">
                 <img
-                  src={project.image}
+                  src={project.image_url}
                   alt={project.title}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent opacity-60 group-hover:opacity-40 transition-opacity duration-300" />
                 
                 {/* Overlay icon */}
-                <div className="absolute top-4 right-4 w-10 h-10 rounded-full glass-effect flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
-                  <ExternalLink className="w-5 h-5 text-foreground" />
-                </div>
+                {project.project_url && (
+                  <a
+                    href={project.project_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="absolute top-4 right-4 w-10 h-10 rounded-full glass-effect flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0"
+                  >
+                    <ExternalLink className="w-5 h-5 text-foreground" />
+                  </a>
+                )}
               </div>
 
               {/* Content */}
